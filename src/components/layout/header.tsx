@@ -19,23 +19,24 @@ export function Header() {
   };
 
   return (
-    <header className="border-b bg-white shadow-sm">
+    <header className="border-b border-border bg-card shadow-sm">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <h1 className="text-xl font-bold text-gray-900">
+          <img src="/salt.png" alt="SALT" className="h-8 w-8 rounded" />
+          <h1 className="text-xl font-bold text-foreground">
             GA Inventory System
           </h1>
         </div>
 
         {user && (
           <div className="flex items-center space-x-4">
-            <span className="text-sm text-gray-600">
+            <span className="text-sm text-muted-foreground">
               Welcome, {user.name}
             </span>
-            <span className={`px-2 py-1 text-xs rounded-full ${
+            <span className={`px-3 py-1 text-xs rounded-full font-medium ${
               user.role === 'admin'
-                ? 'bg-purple-100 text-purple-800'
-                : 'bg-cyan-100 text-cyan-800'
+                ? 'bg-primary/10 text-primary border border-primary/20'
+                : 'bg-accent text-accent-foreground'
             }`}>
               {user.role === 'admin' ? 'Admin' : 'Employee'}
             </span>

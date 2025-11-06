@@ -130,12 +130,15 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
   };
 
   return (
-    <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <CardTitle>{ticket ? 'Edit Ticket' : 'Create New Ticket'}</CardTitle>
+    <Card className="w-full max-w-2xl border-border shadow-lg">
+      <CardHeader className="border-b border-border bg-muted/30">
+        <CardTitle className="text-foreground flex items-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-primary"></div>
+          {ticket ? 'Edit Ticket' : 'Create New Ticket'}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
+      <CardContent className="p-6">
+        <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label htmlFor="assetId">Asset</Label>
@@ -166,7 +169,7 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
                 {...register('category', { required: 'Category is required' })}
                 placeholder="Enter category"
               />
-              {errors.category && <p className="text-red-500 text-sm mt-1">{errors.category.message}</p>}
+              {errors.category && <p className="text-destructive text-sm mt-1">{errors.category.message}</p>}
             </div>
 
             <div>
@@ -207,7 +210,7 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
                 type="date"
                 {...register('dueDate', { required: 'Due date is required' })}
               />
-              {errors.dueDate && <p className="text-red-500 text-sm mt-1">{errors.dueDate.message}</p>}
+              {errors.dueDate && <p className="text-destructive text-sm mt-1">{errors.dueDate.message}</p>}
             </div>
 
             {currentUser?.role === 'admin' && (
@@ -240,19 +243,24 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
             <textarea
               id="comment"
               {...register('comment', { required: 'Comment is required' })}
-              className="w-full p-2 border rounded-md"
-              placeholder="Enter ticket details"
+              className="w-full p-3 border border-border rounded-lg bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent transition-all duration-200 resize-none"
+              placeholder="Enter ticket details..."
               rows={4}
             />
-            {errors.comment && <p className="text-red-500 text-sm mt-1">{errors.comment.message}</p>}
+            {errors.comment && <p className="text-destructive text-sm mt-1">{errors.comment.message}</p>}
           </div>
 
-          <div className="flex justify-end space-x-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+          <div className="flex justify-end space-x-3 pt-4 border-t border-border">
+            <Button type="button" variant="outline" onClick={onCancel} className="min-w-[100px]">
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating...' : ticket ? 'Update Ticket' : 'Create Ticket'}
+            <Button type="submit" disabled={isSubmitting} className="min-w-[140px]">
+              {isSubmitting ? (
+                <span className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                  Creating...
+                </span>
+              ) : ticket ? 'Update Ticket' : 'Create Ticket'}
             </Button>
           </div>
         </form>

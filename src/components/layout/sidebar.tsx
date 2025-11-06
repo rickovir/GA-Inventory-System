@@ -39,7 +39,7 @@ export function Sidebar() {
   const navItems = user?.role === 'admin' ? adminNavItems : employeeNavItems;
 
   return (
-    <aside className="w-64 bg-gray-50 border-r h-full">
+    <aside className="w-64 bg-sidebar border-r border-sidebar-border h-full">
       <nav className="p-4 space-y-2">
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -50,10 +50,10 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                'flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                'flex items-center space-x-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200',
                 isActive
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                  ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
+                  : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
               )}
             >
               <Icon className="h-4 w-4" />

@@ -16,6 +16,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "GA Inventory System",
   description: "Inventory & Ticketing Management System",
+  icons: {
+    icon: "/salt.png",
+    shortcut: "/salt.png",
+    apple: "/salt.png",
+  },
 };
 
 export default function RootLayout({
