@@ -75,3 +75,32 @@ export interface LoginResponse {
   token: string;
   user: User;
 }
+
+// API response format (snake_case)
+export interface AssetApiResponse {
+  id: string;
+  unique_id: string;
+  name: string;
+  comment?: string;
+  detail?: string;
+  qty: number;
+  brand?: string;
+  type: 'it' | 'non_it';
+  status: 'available' | 'booked' | 'broken' | 'repair';
+  category?: string;
+  location_id?: string;
+  location_label?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+// Locations API response format (snake_case)
+export interface LocationApiResponse {
+  id: string;
+  name: string;
+  area: string;
+  capacity?: number;
+  current_asset_count?: number;
+  created_at: string;
+  updated_at: string;
+}

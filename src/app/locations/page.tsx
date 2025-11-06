@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { useAuthStore } from '@/lib/store';
 import api from '@/lib/api';
-import type { Location } from '@/types';
+import type { Location, LocationApiResponse } from '@/types';
 import { toast } from 'sonner';
 
 export default function LocationsPage() {
@@ -51,7 +51,40 @@ export default function LocationsPage() {
     try {
       setIsLoading(true);
       const response = await api.get('/locations');
-      setLocations(response.data);
+      console.log('Locations API Response:', response.data); // Debug log
+
+      // Handle different response formats
+      let locationsData;
+      if (response.data.success && response.data.data) {
+        // API contract format: { success: true, data: { locations: [...] } }
+        locationsData = response.data.data.locations || response.data.data.items || response.data.data;
+      } else if (response.data.locations) {
+        // Direct locations format: { locations: [...], pagination: {...} }
+        locationsData = response.data.locations;
+      } else if (response.data.items) {
+        // Paginated format: { items: [...], pagination: {...} }
+        locationsData = response.data.items;
+      } else if (Array.isArray(response.data)) {
+        // Direct array format: [...]
+        locationsData = response.data;
+      } else {
+        console.warn('Unexpected response format:', response.data);
+        locationsData = [];
+      }
+
+      // Map API response fields (snake_case) to frontend fields (camelCase)
+      const mappedLocations = (Array.isArray(locationsData) ? locationsData : []).map((location: LocationApiResponse) => ({
+        id: location.id,
+        name: location.name,
+        area: location.area,
+        capacity: location.capacity,
+        currentAssetCount: location.current_asset_count,
+        createdAt: location.created_at,
+        updatedAt: location.updated_at,
+      }));
+
+      console.log('Mapped locations data:', mappedLocations); // Debug log
+      setLocations(mappedLocations);
     } catch (error) {
       console.error('Failed to fetch locations:', error);
       toast.error('Failed to load locations');
@@ -94,7 +127,7 @@ export default function LocationsPage() {
     fetchLocations();
   }, []);
 
-  const filteredLocations = locations.filter(location =>
+  const filteredLocations = (Array.isArray(locations) ? locations : []).filter(location =>
     location.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     location.area.toLowerCase().includes(searchTerm.toLowerCase())
   );

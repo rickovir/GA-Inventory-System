@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import type { Ticket, Asset, User } from '@/types';
+import type { Ticket, Asset, User, AssetApiResponse } from '@/types';
 import api from '@/lib/api';
 import { useAuthStore } from '@/lib/store';
 
@@ -45,16 +45,40 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
       // Handle different response formats
       let assetsData;
       if (response.data.success && response.data.data) {
-        assetsData = response.data.data.items || response.data.data;
+        // API contract format: { success: true, data: { assets: [...] } }
+        assetsData = response.data.data.assets || response.data.data.items || response.data.data;
+      } else if (response.data.assets) {
+        // Direct assets format: { assets: [...], pagination: {...} }
+        assetsData = response.data.assets;
       } else if (response.data.items) {
+        // Paginated format: { items: [...], pagination: {...} }
         assetsData = response.data.items;
       } else if (Array.isArray(response.data)) {
+        // Direct array format: [...]
         assetsData = response.data;
       } else {
         assetsData = [];
       }
 
-      setAssets(Array.isArray(assetsData) ? assetsData : []);
+      // Map API response fields (snake_case) to frontend fields (camelCase)
+      const mappedAssets = (Array.isArray(assetsData) ? assetsData : []).map((asset: AssetApiResponse) => ({
+        id: asset.id,
+        name: asset.name,
+        uniqueId: asset.unique_id,
+        comment: asset.comment,
+        detail: asset.detail,
+        qty: asset.qty,
+        brand: asset.brand,
+        type: asset.type,
+        status: asset.status,
+        category: asset.category,
+        locationId: asset.location_id || '',
+        locationLabel: asset.location_label || '',
+        createdAt: asset.created_at,
+        updatedAt: asset.updated_at,
+      }));
+
+      setAssets(mappedAssets);
     } catch (error) {
       console.error('Failed to fetch assets', error);
     } finally {
@@ -66,7 +90,27 @@ export function TicketForm({ ticket, onSubmit, onCancel, selectedAssetId }: Tick
     try {
       setIsLoadingUsers(true);
       const response = await api.get('/users');
-      setUsers(response.data);
+      console.log('Ticket Form - Users Response:', response.data); // Debug log
+
+      // Handle different response formats
+      let usersData;
+      if (response.data.success && response.data.data) {
+        // API contract format: { success: true, data: { users: [...] } }
+        usersData = response.data.data.users || response.data.data.items || response.data.data;
+      } else if (response.data.users) {
+        // Direct users format: { users: [...], pagination: {...} }
+        usersData = response.data.users;
+      } else if (response.data.items) {
+        // Paginated format: { items: [...], pagination: {...} }
+        usersData = response.data.items;
+      } else if (Array.isArray(response.data)) {
+        // Direct array format: [...]
+        usersData = response.data;
+      } else {
+        usersData = [];
+      }
+
+      setUsers(Array.isArray(usersData) ? usersData : []);
     } catch (error) {
       console.error('Failed to fetch users', error);
     } finally {
