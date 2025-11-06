@@ -22,7 +22,7 @@ export function Header() {
     <header className="border-b border-border bg-card shadow-sm">
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <img src="/salt.png" alt="SALT" className="h-8 w-8 rounded" />
+          <img src="/salt.png" alt="SALT" className="h-8 w-10 rounded" />
           <h1 className="text-xl font-bold text-foreground">
             GA Inventory System
           </h1>
